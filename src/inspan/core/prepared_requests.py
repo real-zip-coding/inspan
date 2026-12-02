@@ -24,7 +24,7 @@ import os
 from pathlib import Path
 import stat
 
-from .apply_engine import ApplyError, _validation_memo, entity_paths, rebuild_request, validate_contract
+from .apply_engine import ApplyError, entity_paths, rebuild_request, validate_contract, validation_memo
 from .model_store import StoreError, decode_json, document_hash
 
 SCAN_NAMES = 4000  # names looked at in design/ and the folders directly below it
@@ -221,7 +221,7 @@ def waiting_requests(root, snapshot):
     `importantChanges` its approvalRequirement.importantChanges (values marked important it changes); a `stale` one
     carries `staleReason` and `proposal` (proposal_of, or None). The caller holds the read gate on `root` and passes
     the snapshot it read under it."""
-    with _validation_memo():  # one snapshot for every request: identical documents are checked once
+    with validation_memo():  # one snapshot for every request: identical documents are checked once
         return _waiting(root, snapshot)
 
 

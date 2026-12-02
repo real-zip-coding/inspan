@@ -83,7 +83,7 @@ _memo = threading.local()
 
 
 @contextmanager
-def _validation_memo():
+def validation_memo():
     """Within one prepare/apply, identical bytes against the same bundled schema, and the same
     snapshot against the model rules, are checked once. Nothing is kept across calls, so a later
     call still sees a changed document.
@@ -1563,7 +1563,7 @@ def prepare_apply(project, changeset, *, inverse=None):
 
     `inverse`: a rollback's operations, built by the caller under the same gate (see _prepare).
     """
-    with project_access(project) as root, _validation_memo():
+    with project_access(project) as root, validation_memo():
         return _prepare(root, changeset, read_snapshot(root), settle_status=True, inverse=inverse)[0]
 
 
@@ -1881,7 +1881,7 @@ def apply_changeset(project, prepared, approval=None):
     if isinstance(prepared, dict) and prepared.get('kind') == 'prepared_erasure':
         from .erasure import apply_erasure
         return apply_erasure(project, prepared, approval)
-    with _validation_memo():
+    with validation_memo():
         return _apply_changeset(project, prepared, approval)
 
 
@@ -1920,7 +1920,7 @@ def rebuild_request(project, prepared, snapshot):
 def request_holds(project, prepared):
     """Whether a prepared request still rebuilds to itself on the project as it is (read-only; the GUI's stale)."""
     try:
-        with project_access(project, mode='read') as root, _validation_memo():
+        with project_access(project, mode='read') as root, validation_memo():
             rebuild_request(root, prepared, read_snapshot(root))
     except ApplyError as exc:
         if exc.code in ('PRECONDITION_CONFLICT', 'KEY_CONFLICT', 'AI_DECIDES_OFF'):

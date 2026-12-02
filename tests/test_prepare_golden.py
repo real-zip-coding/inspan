@@ -81,7 +81,7 @@ class GoldenCase(unittest.TestCase):
 
     def prepare(self, change):
         """_prepare as prepare_apply runs it, plus the model warning count Apply relies on."""
-        with project_access(self.project) as root, engine._validation_memo():
+        with project_access(self.project) as root, engine.validation_memo():
             prepared, _, updates, history_path, model_count, _ = engine._prepare(
                 root, change, read_snapshot(root), settle_status=True)
         return prepared, sorted(updates), history_path, model_count
